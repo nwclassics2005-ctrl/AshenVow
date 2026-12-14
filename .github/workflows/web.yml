@@ -1,0 +1,61 @@
+name: Build Ashen Vow for Safari
+on:
+  push:
+    paths:
+      - AshenVow_Safari_Test_Kit.zip
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack original Godot project
+        run: |
+          mkdir -p game
+          unzip -q AshenVow_Safari_Test_Kit.zip -d game
+          test -f game/project.godot
+      - name: Install Godot 4.5.1 and web templates
+        run: |
+          set -euo pipefail
+          version=4.5.1
+          base="https://github.com/godotengine/godot-builds/releases/download/${version}-stable"
+          curl --fail --location --retry 3 "$base/Godot_v${version}-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install "/tmp/godot/Godot_v${version}-stable_linux.x86_64" /usr/local/bin/godot
+          curl --fail --location --retry 3 "$base/Godot_v${version}-stable_export_templates.tpz" -o /tmp/templates.tpz
+          dest="$HOME/.local/share/godot/export_templates/${version}.stable"
+          mkdir -p "$dest"
+          unzip -j /tmp/templates.tpz 'templates/web*.zip' -d "$dest"
+      - name: Import and smoke test
+        run: |
+          godot --headless --editor --path game --import
+          timeout 120s godot --headless --path game --script res://tests/smoke.gd
+      - name: Export Safari build
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/web"
+          godot --headless --path game --export-release 'Safari Web' "$GITHUB_WORKSPACE/web/index.html"
+          test -s web/index.html
+          test -s web/index.wasm
+          test -s web/index.pck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AshenVow_Web
+          path: web/
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
