@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - AshenVow_Safari_Test_Kit.zip
+      - .github/workflows/web.yml
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +17,9 @@ jobs:
           mkdir -p game
           unzip -q AshenVow_Safari_Test_Kit.zip -d game
           test -f game/project.godot
+          # Match the desktop and mobile texture formats requested by the Web preset.
+          sed -i '/^\[rendering\]$/a textures/vram_compression/import_etc2_astc=true\ntextures/vram_compression/import_s3tc_bptc=true' game/project.godot
+          grep 'vram_compression' game/project.godot
       - name: Install Godot 4.5.1 and web templates
         run: |
           set -euo pipefail
