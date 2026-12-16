@@ -41,7 +41,7 @@ public:
     // Called at the animation's uninterrupted heal event, never on button press.
     bool Heal(double concentrationMultiplier = 1.0) {
         if (!Alive() || Overclocked || Health >= MaxHP()) return false;
-        const double Cost = B.HealExposure * Positive(concentrationMultiplier);
+        const double Cost = B.HealExposure * std::max(1.0, Positive(concentrationMultiplier));
         // Refuse unsafe regular healing; Last Breath requires a separate deliberate input.
         if (Burden + Cost >= B.Tolerance) return false;
         Burden += Cost;
