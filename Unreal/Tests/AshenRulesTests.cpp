@@ -34,6 +34,7 @@ int main() {
     S.TakeDamage(std::numeric_limits<double>::quiet_NaN()); assert(S.HP() == 100 && S.Mutation() == 0);
     assert(!S.Heal()); S.TakeDamage(10); assert(S.Heal(2) && S.Mutation() == 44);
     S.TakeDamage(15); S.Respawn(); assert(S.HP() == 85);
+    S.TakeDamage(20); assert(S.Heal(0) && S.Mutation() == 66);
     RemnantLedger L;
     assert(L.Earn(1000) && L.BankAtGeyser(600) && L.Carried() == 400 && L.HubStored() == 600);
     assert(!L.BankAtGeyser(401) && !L.SpendCarried(500));
