@@ -1,0 +1,7 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Description": "Ashen Vow — PC-first gameplay foundation",
+  "Modules": [{"Name": "AshenVow", "Type": "Runtime", "LoadingPhase": "Default"}]
+}
